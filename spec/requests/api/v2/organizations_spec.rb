@@ -612,6 +612,42 @@ RSpec.describe "Organization countries", type: :request do
       expect(organization.reload.organization_name).to eq("Acknowledged Coast")
     end
 
+    it "lets participants create and manage an organization when acknowledgement is disabled" do
+      previous = ENV["DISABLE_ADMIN_NAME_ACKNOWLEDGEMENT"]
+      ENV["DISABLE_ADMIN_NAME_ACKNOWLEDGEMENT"] = "true"
+      user = create(:user, name: "Ada Admin", email: "ada.training@wetlands.org")
+      spain = country("Spain", "ESP", "spain")
+
+      post "/api/v2/organizations",
+        params: {organization_name: "Training Coast", country_location_ids: [spain.location_id]},
+        headers: auth_headers(user),
+        as: :json
+
+      expect(response).to have_http_status(:ok)
+      organization = Organization.find(response_json["id"])
+      membership = OrganizationsUsers.find_by!(organization: organization, user: user)
+      expect(membership.role).to eq("org-admin")
+      expect(membership.admin_name_acknowledged_at).to be_nil
+
+      get "/users/current_user", headers: auth_headers(user)
+
+      expect(response_json["user"]["pending_admin_name_acknowledgements"]).to eq([])
+
+      patch "/api/v2/organizations/#{organization.id}",
+        params: {organization_name: "Training Coast Updated", country_location_ids: [spain.location_id]},
+        headers: auth_headers(user),
+        as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(organization.reload.organization_name).to eq("Training Coast Updated")
+    ensure
+      if previous.nil?
+        ENV.delete("DISABLE_ADMIN_NAME_ACKNOWLEDGEMENT")
+      else
+        ENV["DISABLE_ADMIN_NAME_ACKNOWLEDGEMENT"] = previous
+      end
+    end
+
     it "lets a platform admin manage an organization without an acknowledgement" do
       spain = country("Spain", "ESP", "spain")
       staff = create(:user, admin: true, name: "Platform Admin", email: "platform.admin@wetlands.org")

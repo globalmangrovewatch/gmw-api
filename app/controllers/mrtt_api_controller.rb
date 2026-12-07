@@ -31,6 +31,8 @@ class MrttApiController < ActionController::API
   end
 
   def enforce_admin_name_acknowledgement?
+    return false if User.admin_name_acknowledgement_disabled?
+
     !controller_path.start_with?("v3/")
   end
 

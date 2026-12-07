@@ -95,6 +95,7 @@ class V2::LandscapeOrganizationInvitationsController < MrttApiController
   end
 
   def acknowledged_admin_membership?(membership)
+    return true unless enforce_admin_name_acknowledgement?
     return true if membership.admin_name_acknowledged_at.present?
 
     render json: {errors: {admin_name_acknowledged: ["must be accepted"]}}, status: :unprocessable_entity

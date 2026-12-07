@@ -79,7 +79,13 @@ class User < ApplicationRecord
     acknowledged == ids.size
   end
 
+  def self.admin_name_acknowledgement_disabled?
+    ENV["DISABLE_ADMIN_NAME_ACKNOWLEDGEMENT"] == "true"
+  end
+
   def pending_admin_name_acknowledgements
+    return [] if self.class.admin_name_acknowledgement_disabled?
+
     OrganizationsUsers.includes(:organization)
       .joins(:organization)
       .where(user_id: id, role: "org-admin", admin_name_acknowledged_at: nil)
