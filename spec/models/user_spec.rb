@@ -81,7 +81,7 @@ RSpec.describe User, type: :model do
     let(:valid_settings) do
       {
         "basemap" => "light",
-        "bounds" => [[-180, -60], [180, 60]],
+        "location" => {"name" => "Kenya", "bounds" => [[-180, -60], [180, 60]]},
         "widgets" => ["mangrove_habitat_extent", "mangrove_net_change"],
         "layers" => [{"id" => "mangrove_habitat_extent", "opacity" => 0.8}]
       }
@@ -124,10 +124,55 @@ RSpec.describe User, type: :model do
     end
 
     it "rejects bounds that are not [[west, south], [east, north]]" do
-      user = build(:user, settings: valid_settings.merge("bounds" => [[-200, -60], [180, 60]]))
+      user = build(:user, settings: valid_settings.merge("location" => {"name" => "Kenya", "bounds" => [[-200, -60], [180, 60]]}))
 
       expect(user).not_to be_valid
       expect(user.errors[:settings]).to include("bounds must be [[west, south], [east, north]]")
+    end
+
+    it "rejects a location that is not an object" do
+      user = build(:user, settings: valid_settings.merge("location" => "Kenya"))
+
+      expect(user).not_to be_valid
+      expect(user.errors[:settings]).to include("location must be an object")
+    end
+
+    it "rejects a location name that is not a string" do
+      user = build(:user, settings: valid_settings.merge("location" => {"name" => 1, "bounds" => [[-180, -60], [180, 60]]}))
+
+      expect(user).not_to be_valid
+      expect(user.errors[:settings]).to include("location name must be a string")
+    end
+
+    it "moves top-level bounds into location on save" do
+      user = create(:user, settings: {"basemap" => "light", "bounds" => [[-180, -60], [180, 60]]})
+
+      expect(user.settings).not_to have_key("bounds")
+      expect(user.settings["location"]).to eq("name" => nil, "bounds" => [[-180, -60], [180, 60]])
+      expect(user.settings["basemap"]).to eq("light")
+    end
+
+    it "returns legacy bounds nested under location without rewriting the saved view" do
+      user = create(:user, settings: {"basemap" => "light"})
+      user.update_column(:settings, {
+        "basemap" => "light",
+        "bounds" => [[-10, -5], [10, 5]],
+        "saved_at" => "2026-01-01T00:00:00Z"
+      })
+      user.reload
+
+      expect(user.profile_attributes[:settings]).to include(
+        "basemap" => "light",
+        "saved_at" => "2026-01-01T00:00:00Z",
+        "location" => {"name" => nil, "bounds" => [[-10, -5], [10, 5]]}
+      )
+      expect(user.profile_attributes[:settings]).not_to have_key("bounds")
+      expect(user.update(name: "Updated name")).to be true
+      expect(user.reload.settings).to eq(
+        "basemap" => "light",
+        "bounds" => [[-10, -5], [10, 5]],
+        "saved_at" => "2026-01-01T00:00:00Z"
+      )
     end
 
     it "rejects layer opacity outside 0..1" do

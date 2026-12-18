@@ -9,6 +9,7 @@ module UserProfileAttributes
     validate :validate_settings
     before_validation :normalize_user_roles
     before_validation :clear_user_role_other_unless_other_selected
+    before_validation :normalize_settings_location
     before_validation :stamp_settings_saved_at
   end
 
@@ -19,7 +20,7 @@ module UserProfileAttributes
       organization: organization,
       user_roles: user_roles,
       user_role_other: user_role_other,
-      settings: settings,
+      settings: settings.is_a?(Hash) ? location_settings(settings) : settings,
       pending_admin_name_acknowledgements: pending_admin_name_acknowledgements,
       gma_validator: gma_validator
     }
@@ -49,6 +50,33 @@ module UserProfileAttributes
     errors.add(:user_role_other, "can't be blank when other is selected")
   end
 
+  def normalize_settings_location
+    return unless will_save_change_to_settings?
+    return unless settings.is_a?(Hash)
+
+    self.settings = location_settings(settings)
+  end
+
+  def location_settings(raw)
+    config = raw.deep_dup.deep_stringify_keys
+    return config unless config.key?("bounds") || config.key?("location")
+
+    unless config.key?("location")
+      config["location"] = {"name" => nil, "bounds" => config.delete("bounds")}
+      return config
+    end
+
+    location = config["location"]
+    return config unless location.is_a?(Hash)
+
+    bounds = config.delete("bounds")
+    location = location.deep_stringify_keys
+    location["bounds"] = bounds if !bounds.nil? && !location.key?("bounds")
+    location["name"] = nil unless location.key?("name")
+    config["location"] = location
+    config
+  end
+
   def stamp_settings_saved_at
     return unless will_save_change_to_settings?
     return if settings.nil?
@@ -69,9 +97,26 @@ module UserProfileAttributes
 
     config = settings.with_indifferent_access
     validate_basemap(config)
-    validate_bounds(config)
+    validate_location(config)
     validate_widgets(config)
     validate_layers(config)
+  end
+
+  def validate_location(config)
+    return unless config.key?(:location)
+
+    location = config[:location]
+    unless location.is_a?(Hash)
+      errors.add(:settings, "location must be an object")
+      return
+    end
+
+    attrs = location.with_indifferent_access
+    if attrs.key?(:name) && !attrs[:name].nil? && !attrs[:name].is_a?(String)
+      errors.add(:settings, "location name must be a string")
+    end
+
+    validate_bounds(attrs)
   end
 
   def validate_basemap(config)

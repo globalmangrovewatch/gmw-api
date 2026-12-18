@@ -474,16 +474,23 @@ RSpec.configure do |config|
                 enum: UserProfileAttributes::BASEMAPS,
                 description: "Basemap style."
               },
-              bounds: {
-                type: :array,
-                minItems: 2,
-                maxItems: 2,
-                description: "Map extent as [[west, south], [east, north]]. Longitude -180..180, latitude -90..90.",
-                items: {
-                  type: :array,
-                  minItems: 2,
-                  maxItems: 2,
-                  items: {type: :number}
+              location: {
+                type: :object,
+                description: "Named map extent for the saved view. Name is null when the view was saved before locations existed.",
+                properties: {
+                  name: {type: :string, nullable: true},
+                  bounds: {
+                    type: :array,
+                    minItems: 2,
+                    maxItems: 2,
+                    description: "Map extent as [[west, south], [east, north]]. Longitude -180..180, latitude -90..90.",
+                    items: {
+                      type: :array,
+                      minItems: 2,
+                      maxItems: 2,
+                      items: {type: :number}
+                    }
+                  }
                 }
               },
               widgets: {
