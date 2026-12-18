@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_11_24_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_092100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
   enable_extension "postgis"
@@ -484,6 +484,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_11_24_100000) do
     t.bigint "landscape_id", null: false
     t.json "section_data_visibility"
     t.geometry "area", limit: {:srid=>4326, :type=>"geometry"}
+    t.boolean "training", default: false, null: false
     t.index ["area"], name: "index_sites_on_area", using: :gist
     t.index ["landscape_id"], name: "index_sites_on_landscape_id"
     t.index ["site_name"], name: "index_sites_on_site_name", unique: true

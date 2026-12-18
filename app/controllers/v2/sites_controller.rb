@@ -47,7 +47,7 @@ class V2::SitesController < MrttApiController
     if !(current_user.is_admin || current_user.is_member_of_any(organization_ids))
       insufficient_privilege && return
     end
-    @site = Site.create!(site_params)
+    @site = Site.create!(site_create_params)
   end
 
   def update
@@ -84,5 +84,13 @@ class V2::SitesController < MrttApiController
 
   def site_params
     params.except(:format, :site).permit(:id, :site_name, :landscape_id, section_data_visibility: {})
+  end
+
+  def site_create_params
+    site_params.merge(training: training_flag)
+  end
+
+  def training_flag
+    ActiveModel::Type::Boolean.new.cast(params[:training]) || false
   end
 end
