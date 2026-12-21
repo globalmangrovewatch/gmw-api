@@ -17,7 +17,9 @@ ActiveAdmin.register LocationResource do
     end
 
     f.inputs "Location" do
-      f.input :location, as: :select
+      f.input :location, as: :select,
+        collection: Location.admin_select_options,
+        input_html: {class: "searchable-select", size: 12}
     end
 
     actions

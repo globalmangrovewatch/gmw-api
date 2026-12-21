@@ -16,6 +16,14 @@ class Location < ApplicationRecord
       :location_id, :coast_length_m, :perimeter_m, :area_m2, :id, :created_at)
   }
 
+  def admin_select_label
+    "#{name} (#{location_type}, #{iso})"
+  end
+
+  def self.admin_select_options
+    order(:name, :location_type, :iso).map { |location| [location.admin_select_label, location.id] }
+  end
+
   def self.worldwide
     find_by(location_type: "worldwide")
   end
