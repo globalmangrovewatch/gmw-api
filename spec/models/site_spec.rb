@@ -5,6 +5,37 @@ RSpec.describe Site, type: :model do
   it { should have_many(:registration_intervention_answers).dependent(:destroy) }
   it { should have_many(:monitoring_answers).dependent(:destroy) }
 
+  describe "archiving" do
+    it "hides archived sites from the default scope" do
+      site = create(:site)
+      site.archive!
+
+      expect(described_class.find_by(id: site.id)).to be_nil
+      expect(described_class.archived).to include(site)
+    end
+
+    it "restores an archived site" do
+      site = create(:site)
+      site.archive!
+      Site.unscoped.find(site.id).restore!
+
+      expect(described_class.find(site.id).archived_at).to be_nil
+    end
+
+    it "hard-deletes archives older than one month" do
+      recent = create(:site, site_name: "Recent archive")
+      expired = create(:site, site_name: "Expired archive")
+      recent.archive!
+      expired.archive!
+      Site.unscoped.find(expired.id).update_column(:archived_at, 1.month.ago - 1.day)
+
+      described_class.purge_expired_archives!
+
+      expect(described_class.unscoped.find_by(id: recent.id)).to be_present
+      expect(described_class.unscoped.find_by(id: expired.id)).to be_nil
+    end
+  end
+
   describe ".at_organizations" do
     let(:organization) { create(:organization) }
     let!(:site) { create(:site, landscape: create(:landscape, organizations: [organization])) }

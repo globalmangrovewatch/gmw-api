@@ -3,6 +3,14 @@
   - default
   - mailers
 
+:scheduler:
+  :schedule:
+    purge_archived_sites:
+      cron: "0 3 * * *"
+      class: PurgeArchivedSitesJob
+      queue: default
+      description: "Hard-delete sites archived more than one month ago"
+
 production:
   :concurrency: 10
 

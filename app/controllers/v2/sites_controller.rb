@@ -66,9 +66,8 @@ class V2::SitesController < MrttApiController
   end
 
   def destroy
-    landscape_id = params[:landscape_id]
-    landscape = Landscape.find(landscape_id)
-    organization_ids = landscape.organization_ids
+    @site = Site.find(params[:id])
+    organization_ids = @site.landscape.organization_ids
 
     # admin can delete any site record
     # org member can only delete site that belongs to landscape
@@ -76,8 +75,19 @@ class V2::SitesController < MrttApiController
     if !(current_user.is_admin || current_user.is_member_of_any(organization_ids))
       insufficient_privilege && return
     end
+    @site.archive!
+    head :no_content
+  end
+
+  def clear_answers
     @site = Site.find(params[:id])
-    @site.destroy
+    organization_ids = @site.landscape.organization_ids
+
+    if !(current_user.is_admin || current_user.is_member_of_any(organization_ids))
+      insufficient_privilege && return
+    end
+    @site.clear_answers!
+    head :no_content
   end
 
   private

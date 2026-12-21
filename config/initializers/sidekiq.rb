@@ -1,3 +1,5 @@
+require "sidekiq-scheduler" if defined?(Sidekiq)
+
 if defined?(Sidekiq)
   Sidekiq.configure_server do |config|
     config.redis = {url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0")}

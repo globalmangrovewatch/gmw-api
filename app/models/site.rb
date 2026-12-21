@@ -1,10 +1,14 @@
 class Site < ApplicationRecord
   SITE_AREA_QUESTION_ID = "1.3"
+  ARCHIVE_RETENTION = 1.month
 
   belongs_to :landscape
   has_many :registration_intervention_answers, dependent: :destroy
   has_many :monitoring_answers, dependent: :destroy
   validates :landscape, presence: true
+
+  default_scope { where(archived_at: nil) }
+  scope :archived, -> { unscope(where: :archived_at).where.not(archived_at: nil) }
 
   scope :at_organizations, ->(names) do
     joins(landscape: :organizations).where(organizations: {organization_name: Array.wrap(names)})
@@ -39,6 +43,30 @@ class Site < ApplicationRecord
 
   def organization_names
     landscape.organizations.pluck(:organization_name)
+  end
+
+  def archive!
+    update!(archived_at: Time.current)
+  end
+
+  def restore!
+    update!(archived_at: nil)
+  end
+
+  def archived?
+    archived_at.present?
+  end
+
+  def clear_answers!
+    transaction do
+      registration_intervention_answers.destroy_all
+      monitoring_answers.destroy_all
+      update!(area: nil) if area.present?
+    end
+  end
+
+  def self.purge_expired_archives!
+    unscoped.where("archived_at <= ?", ARCHIVE_RETENTION.ago).find_each(&:destroy!)
   end
 
   def self.area_geometry_from_geojson_answer(answer_value)

@@ -94,7 +94,7 @@ class RegistrationInterventionAnswer < ApplicationRecord
     ]
   }.freeze
 
-  belongs_to :site
+  belongs_to :site, -> { unscope(where: :archived_at) }
 
   after_commit :sync_site_area, on: [:create, :update], if: -> { site_area_answer? && saved_change_to_answer_value? }
   after_commit :clear_site_area, on: :destroy, if: :site_area_answer?
