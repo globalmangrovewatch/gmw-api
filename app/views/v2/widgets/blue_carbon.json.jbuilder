@@ -2,6 +2,7 @@ json.data do
   json.array! @data do |datum|
     json.year datum.year
     json.indicator datum.indicator
+    json.unit datum.unit
     json.value datum.value
   end
 end

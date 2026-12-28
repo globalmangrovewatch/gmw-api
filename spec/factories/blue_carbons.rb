@@ -5,9 +5,9 @@ FactoryBot.define do
       Faker::Number.decimal
     end
     sequence(:indicator) do |n|
-      Faker::Config.random = Random.new(n)
-      Faker::Lorem.word
+      BlueCarbon.indicators.keys.sample random: Random.new(n)
     end
+    unit { "CO2e" }
     sequence(:year) do |n|
       Faker::Config.random = Random.new(n)
       Faker::Date.between(from: "2014-01-01", to: "2022-01-01").year

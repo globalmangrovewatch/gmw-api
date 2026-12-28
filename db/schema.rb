@@ -10,14 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_21_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
   enable_extension "postgis"
 
   # Custom types defined in this database.
   # Note that some types may not work with other database engines. Be careful if changing database.
-  create_enum "aboveground_biomasses_indicators", ["total", "avg", "0-50", "50-100", "100-150", "150-250", "250-1500"]
   create_enum "degradation_indicators", ["degraded_area", "lost_area", "main_loss_driver"]
   create_enum "degradation_units", ["ha", "%"]
   create_enum "habitat_extent_indicators", ["habitat_extent_area", "linear_coverage"]
@@ -26,11 +25,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_110000) do
   create_enum "red_list_cat", ["ex", "ew", "re", "cr", "en", "vu", "lr", "nt", "lc", "dd"]
   create_enum "restoration_indicators", ["restorable_area", "mangrove_area", "restoration_potential_score"]
   create_enum "restoration_units", ["ha", "%"]
-  create_enum "tree_heights_indicators", ["0-5", "5-10", "10-15", "15-20", "20-65", "avg"]
 
   create_table "aboveground_biomasses", force: :cascade do |t|
     t.bigint "location_id", null: false
-    t.enum "indicator", default: "total", null: false, enum_type: "aboveground_biomasses_indicators"
+    t.string "indicator", default: "total", null: false
     t.integer "year"
     t.float "value"
     t.datetime "created_at", null: false
@@ -121,6 +119,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_110000) do
     t.float "value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "unit", default: "CO2e", null: false
     t.index ["location_id"], name: "index_blue_carbons_on_location_id"
   end
 
@@ -417,8 +416,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_110000) do
     t.index ["gma_reviewed_by_id"], name: "index_organizations_on_gma_reviewed_by_id"
     t.index ["gma_status", "gma_membership"], name: "index_organizations_on_gma_status_and_membership"
     t.index ["organization_name"], name: "index_organizations_on_organization_name", unique: true
-    t.check_constraint "gma_membership::text = ANY (ARRAY['none'::character varying, 'member'::character varying, 'national_chapter'::character varying]::text[])", name: "organizations_gma_membership_check"
-    t.check_constraint "gma_status::text = ANY (ARRAY['unverified'::character varying, 'pending'::character varying, 'verified'::character varying, 'rejected'::character varying]::text[])", name: "organizations_gma_status_check"
+    t.check_constraint "gma_membership::text = ANY (ARRAY['none'::character varying::text, 'member'::character varying::text, 'national_chapter'::character varying::text])", name: "organizations_gma_membership_check"
+    t.check_constraint "gma_status::text = ANY (ARRAY['unverified'::character varying::text, 'pending'::character varying::text, 'verified'::character varying::text, 'rejected'::character varying::text])", name: "organizations_gma_status_check"
   end
 
   create_table "organizations_countries", force: :cascade do |t|
@@ -520,7 +519,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_110000) do
 
   create_table "tree_heights", force: :cascade do |t|
     t.bigint "location_id", null: false
-    t.enum "indicator", default: "avg", null: false, enum_type: "tree_heights_indicators"
+    t.string "indicator", default: "avg", null: false
     t.integer "year"
     t.float "value"
     t.datetime "created_at", null: false

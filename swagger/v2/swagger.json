@@ -2300,6 +2300,9 @@
           "indicator": {
             "type": "string"
           },
+          "unit": {
+            "type": "string"
+          },
           "value": {
             "type": "number"
           },
@@ -2309,6 +2312,7 @@
         },
         "required": [
           "indicator",
+          "unit",
           "value",
           "year"
         ]

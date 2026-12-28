@@ -2,12 +2,14 @@
   "data": [
     {
       "year": 2021,
-      "indicator": "cum",
+      "indicator": "1800-2100",
+      "unit": "CO2e",
       "value": 98628.73
     },
     {
       "year": 2016,
-      "indicator": "voluptatem",
+      "indicator": "1100-1400",
+      "unit": "CO2e",
       "value": 68950.02
     }
   ],

@@ -16,6 +16,7 @@ ActiveAdmin.register TreeHeight do
   menu parent: "Widgets"
 
   active_admin_import({
+    validate: true,
     before_import: ->(importer) {
       TreeHeight.delete_all
     }

@@ -16,16 +16,24 @@ ActiveAdmin.register BlueCarbon do
   menu parent: "Widgets"
 
   active_admin_import({
+    validate: true,
     before_import: ->(importer) {
       BlueCarbon.delete_all
     }
   })
 
-  permit_params :indicator, :value, :year, :location_id
+  permit_params :indicator, :unit, :value, :year, :location_id
 
   form do |f|
     f.inputs "Details" do
-      f.input :indicator,
+      f.input :indicator, as: :select,
+        collection: BlueCarbon.indicators,
+        default: BlueCarbon.indicators.first,
+        include_blank: false,
+        required: true
+      f.input :unit, as: :select,
+        collection: BlueCarbon.units,
+        default: BlueCarbon.units.first,
         include_blank: false,
         required: true
       f.input :value, required: true
@@ -41,6 +49,7 @@ ActiveAdmin.register BlueCarbon do
 
   csv do
     column :indicator
+    column :unit
     column :value
     column :year
     column(:location_id) { |blue_carbons| blue_carbons.location.id }

@@ -275,10 +275,11 @@ RSpec.configure do |config|
             type: :object,
             properties: {
               indicator: {type: :string},
+              unit: {type: :string},
               value: {type: :number},
               year: {type: :number}
             },
-            required: [:indicator, :value, :year]
+            required: [:indicator, :unit, :value, :year]
           },
           mitigation_potentials: {
             type: :object,

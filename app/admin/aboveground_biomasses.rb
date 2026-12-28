@@ -16,6 +16,7 @@ ActiveAdmin.register AbovegroundBiomass do
   menu parent: "Widgets"
 
   active_admin_import({
+    validate: true,
     before_import: ->(importer) {
       AbovegroundBiomass.delete_all
     }

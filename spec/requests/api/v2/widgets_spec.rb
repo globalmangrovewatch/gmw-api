@@ -622,7 +622,7 @@ RSpec.describe "API V2 Widgets", type: :request do
       let(:country_location) { create :location, location_type: "country" }
       let(:location) { create :location }
       let!(:aboveground_biomass_1) { create :aboveground_biomass, location: country_location, indicator: "total" }
-      let!(:aboveground_biomass_2) { create :aboveground_biomass, location: country_location, indicator: "150-250" }
+      let!(:aboveground_biomass_2) { create :aboveground_biomass, location: country_location, indicator: "150-200" }
       let!(:aboveground_biomass_3) { create :aboveground_biomass, location: location }
 
       response 200, "Success" do

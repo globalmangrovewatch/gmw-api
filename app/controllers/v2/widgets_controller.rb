@@ -256,7 +256,7 @@ class V2::WidgetsController < ApiController
     if params.has_key?(:location_id) && params[:location_id] != "worldwide"
       @location_id = params[:location_id]
 
-      base = BlueCarbon.joins(:location).includes(:location).select(:location_id, :indicator, :value, :year).where(locations: {id: @location_id})
+      base = BlueCarbon.joins(:location).includes(:location).select(:location_id, :indicator, :unit, :value, :year).where(locations: {id: @location_id})
       @data = base.and(BlueCarbon.where.not(
         indicator: indicators
       )).order("indicator, year")
@@ -270,10 +270,10 @@ class V2::WidgetsController < ApiController
     else
       @location_id = "worldwide"
       base = BlueCarbon.joins(:location).select(
-        "'worldwide' as location_id, indicator, year, sum(value) as value"
+        "'worldwide' as location_id, indicator, unit, year, sum(value) as value"
       ).where(
         location: {location_type: "country"}
-      ).group(:indicator, :year).order(:indicator, :year)
+      ).group(:indicator, :unit, :year).order(:indicator, :year)
       @data = base.where.not(
         indicator: indicators
       )

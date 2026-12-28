@@ -2,7 +2,8 @@
   "data": [
     {
       "year": 2019,
-      "indicator": "molestiae",
+      "indicator": "0-250",
+      "unit": "CO2e",
       "value": 99388.06
     }
   ],
